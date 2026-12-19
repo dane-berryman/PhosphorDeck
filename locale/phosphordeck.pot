@@ -1,0 +1,305 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PhosphorDeck package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PhosphorDeck\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-19 18:38+1100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: player.py:25
+msgid "Flat"
+msgstr ""
+
+#: player.py:26
+msgid "Rock"
+msgstr ""
+
+#: player.py:27
+msgid "Bass"
+msgstr ""
+
+#: player.py:28
+msgid "Voice"
+msgstr ""
+
+#: player.py:73
+msgid "PhosphorDeck — Equalizer"
+msgstr ""
+
+#: player.py:74
+msgid "PhosphorDeck — Playlist"
+msgstr ""
+
+#: player.py:153 skins.py:156 skins.py:177
+msgid "Invalid skin"
+msgstr ""
+
+#: player.py:471
+msgid "Save playlist (.m3u8, .pls, .xspf)"
+msgstr ""
+
+#: player.py:473
+msgid "Add music or playlists"
+msgstr ""
+
+#: player.py:479 controls.py:91 controls.py:185 skins.py:165
+msgid "Cancel"
+msgstr ""
+
+#: player.py:481 controls.py:270
+msgid "Save"
+msgstr ""
+
+#: player.py:481 controls.py:187 skins.py:165
+msgid "Add"
+msgstr ""
+
+#: player.py:523
+msgid ""
+"A retro hi-fi music player for Linux with a live spectrum analyzer, ten-band "
+"equalizer and detachable playlist.\n"
+"\n"
+"Built with GTK 3 and GStreamer for X11 and Wayland."
+msgstr ""
+
+#: player.py:686
+msgid "Add files…"
+msgstr ""
+
+#: player.py:687 controls.py:180 controls.py:213
+msgid "Add folder…"
+msgstr ""
+
+#: player.py:688
+msgid "Save playlist…"
+msgstr ""
+
+#: player.py:689 controls.py:316
+msgid "Equalizer"
+msgstr ""
+
+#: player.py:690
+msgid "Playlist"
+msgstr ""
+
+#: player.py:691
+msgid "New playlist"
+msgstr ""
+
+#: player.py:692
+msgid "Load playlist…"
+msgstr ""
+
+#: player.py:693 controls.py:144
+msgid "Media library"
+msgstr ""
+
+#: player.py:694 controls.py:121
+msgid "Open YouTube playlist, video or stream URL"
+msgstr ""
+
+#: player.py:695 controls.py:270
+msgid "Edit tags"
+msgstr ""
+
+#: player.py:696 controls.py:344 skins.py:131
+msgid "Skins"
+msgstr ""
+
+#: player.py:697 controls.py:313
+msgid "Preferences"
+msgstr ""
+
+#: player.py:698 controls.py:345 controls.py:355
+msgid "Keyboard shortcuts"
+msgstr ""
+
+#: player.py:699
+msgid "About PhosphorDeck"
+msgstr ""
+
+#: player.py:700
+msgid "Quit"
+msgstr ""
+
+#: player.py:740
+msgid "PHOSPHORDECK  •  ADD MUSIC"
+msgstr ""
+
+#: player.py:832
+msgid "mono"
+msgstr ""
+
+#: player.py:832
+msgid "stereo"
+msgstr ""
+
+#: player.py:883
+msgid "EQ"
+msgstr ""
+
+#: player.py:883
+msgid "PL"
+msgstr ""
+
+#: player.py:917
+msgid "SHUFFLE"
+msgstr ""
+
+#: player.py:937
+msgid "EQUALIZER"
+msgstr ""
+
+#: player.py:939
+msgid "ON"
+msgstr ""
+
+#: player.py:941
+msgid "AUTO"
+msgstr ""
+
+#: player.py:964
+msgid "PRESETS"
+msgstr ""
+
+#: player.py:973
+msgid "PREAMP"
+msgstr ""
+
+#: player.py:1008
+msgid "PLAYLIST"
+msgstr ""
+
+#: player.py:1063
+msgid "ADD"
+msgstr ""
+
+#: player.py:1064
+msgid "REM"
+msgstr ""
+
+#: player.py:1065
+msgid "SEL"
+msgstr ""
+
+#: player.py:1067
+msgid "MISC"
+msgstr ""
+
+#: player.py:1069
+msgid "Sort A–Z"
+msgstr ""
+
+#: player.py:1069
+msgid "Sort Z–A"
+msgstr ""
+
+#: player.py:1092
+msgid "LIST OPTS"
+msgstr ""
+
+#: controls.py:91 skins.py:197
+msgid "Close"
+msgstr ""
+
+#: controls.py:99
+msgid "Open"
+msgstr ""
+
+#: controls.py:109
+msgid "Jump to time (h:mm:ss, mm:ss or seconds)"
+msgstr ""
+
+#: controls.py:118
+msgid "Invalid time"
+msgstr ""
+
+#: controls.py:137
+msgid "Enter a valid HTTP or HTTPS URL"
+msgstr ""
+
+#: controls.py:144
+msgid "Jump to file"
+msgstr ""
+
+#: controls.py:145
+msgid "Play"
+msgstr ""
+
+#: controls.py:257
+msgid "Only local files can be edited"
+msgstr ""
+
+#: controls.py:275
+msgid "Title"
+msgstr ""
+
+#: controls.py:276
+msgid "Artist"
+msgstr ""
+
+#: controls.py:277
+msgid "Album"
+msgstr ""
+
+#: controls.py:278
+msgid "Track number"
+msgstr ""
+
+#: controls.py:317
+msgid "Auto gain"
+msgstr ""
+
+#: controls.py:318
+msgid "Shuffle"
+msgstr ""
+
+#: controls.py:319
+msgid "Repeat playlist"
+msgstr ""
+
+#: controls.py:332
+msgid "Volume"
+msgstr ""
+
+#: controls.py:332
+msgid "Balance"
+msgstr ""
+
+#: controls.py:360
+msgid ""
+"Z / X / C / V / B    Previous · Restart · Pause · Stop · Next\n"
+"Shift+V    Fade out and stop\n"
+"← / →    Seek 5 seconds       ↑ / ↓    Volume\n"
+"J / Ctrl+J    Jump to file / time\n"
+"Alt+W / L / G    Roll up player / Library / Equalizer\n"
+"Ctrl+P / F1    Preferences / About       Alt+3    Edit tags\n"
+"Ctrl+L / Shift+L    YouTube or stream / Folder\n"
+"Ctrl+N / O / S    New / Load / Save playlist\n"
+"Ctrl+R / Ctrl+Shift+R    Reverse / Shuffle order\n"
+"N / Tab    Toggle equalizer / Lower preamp\n"
+"1–0 / Q–P    Raise / lower bands (classic skins)\n"
+"Keypad 4 / 5 / 6    Previous / Play / Next\n"
+"Keypad 7 / 9    Seek ±5 s       1 / 3    Skip ±10 tracks\n"
+"Keypad 8 / 2    Volume       Space    Pause\n"
+"Delete    Remove selection       F2    Shortcuts"
+msgstr ""
+
+#: skins.py:160 skins.py:192
+msgid "Import skin…"
+msgstr ""
+
+#: skins.py:192
+msgid "Remove skin"
+msgstr ""
