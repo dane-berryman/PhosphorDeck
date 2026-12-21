@@ -14,6 +14,8 @@ Run `/usr/bin/python3 smoke_test.py` with gstreamer1.0-tools to test playlist pa
 
 ## Detachable panels
 
+Drag the playlist’s bottom edge up or down to change the number of visible tracks. The grip works in the stack and in a separate window. PhosphorDeck remembers the height on restart.
+
 Drag the Equalizer or Playlist title bar away from the stack to open it in its own window. To dock it again, release over the bottom edge of the main player or the attached stack. The Equalizer always sits above the Playlist when both are docked. Double-click either panel title bar to toggle docking.
 
 On Wayland, the desktop places newly detached windows. Shift-drag a detached title bar to reposition its window. For docking, use a normal drag and release just inside the bottom edge.

@@ -21,7 +21,7 @@ def write(path, data):
             Path(f.name).unlink(missing_ok=True)
 
 
-fields = "vol balance gains on auto shuffle repeat fold visible_panels index offset items folders skin_name".split()
+fields = "vol balance gains on auto shuffle repeat fold visible_panels playlist_rows index offset items folders skin_name".split()
 
 
 class Session:
@@ -83,7 +83,8 @@ class Session:
                     app.index += 1
                 app.items.append(row)
             app.index = max(0, min(app.index, len(app.items) - 1))
-            app.offset = max(0, min(int(d.get("offset", 0)), len(app.items) - 7))
+            app.playlist_rows = min(100, max(3, int(d.get("playlist_rows", 7))))
+            app.offset = max(0, min(int(d.get("offset", 0)), len(app.items) - app.playlist_rows))
         except (OSError, ValueError, TypeError, OverflowError):
             pass
 

@@ -63,6 +63,8 @@ class Player(Gtk.Window, Commands):
             Path(__file__).resolve().parent / "branding" / "tray-small.svg"
         )
         self.badge = None
+        self.playlist_rows = 7
+        self.resize_cursor = Gdk.Cursor.new_from_name(self.get_display(), "ns-resize")
         self.fold = [False] * 3
         self.visible_panels = [1] * 3
         self.floating = set()
@@ -182,7 +184,14 @@ class Player(Gtk.Window, Commands):
         return True
 
     def panel_height(self, i):
-        return 26 if self.fold[i] else (210, 208, 248)[i]
+        return 26 if self.fold[i] else (210, 208, 101 + 21 * self.playlist_rows)[i]
+
+    def resize_playlist(self, rows):
+        rows = min(100, max(3, rows))
+        if rows != self.playlist_rows:
+            self.playlist_rows = rows
+            self.offset = min(self.offset, max(0, len(self.items) - rows))
+            self.layout()
 
     def layout(self):
         self.height = sum(
@@ -329,7 +338,7 @@ class Player(Gtk.Window, Commands):
             self.stop()
             if i is not None:
                 self.index = i % len(self.items)
-            self.offset = min(max(self.index - 3, 0), max(0, len(self.items) - 7))
+            self.offset = min(max(self.index - self.playlist_rows // 2, 0), max(0, len(self.items) - self.playlist_rows))
             row = self.items[self.index]
             if youtube.is_youtube(row[0]):
                 self.youtube_retry = True
@@ -544,13 +553,19 @@ class Player(Gtk.Window, Commands):
                 self.move_panel(w, e, True)
         elif e.type == Gdk.EventType.SCROLL:
             d = -1 if e.direction == Gdk.ScrollDirection.UP or e.delta_y < 0 else 1
-            self.offset = max(0, min(len(self.items) - 7, self.offset + d))
+            self.offset = max(0, min(len(self.items) - self.playlist_rows, self.offset + d))
         elif e.type == Gdk.EventType.MOTION_NOTIFY:
             if self.moving:
                 if not (self.wayland and self.started):
                     self.move_panel(w, e)
             elif self.drag:
                 self.drag(e.x, e.y)
+            else:
+                on_grip = getattr(w, "grip_top", None)
+                cursor = self.resize_cursor if on_grip is not None and e.y >= on_grip else None
+                if getattr(w, "resize_hover", None) != cursor:
+                    w.get_window().set_cursor(cursor)
+                    w.resize_hover = cursor
         elif e.type in (Gdk.EventType.BUTTON_PRESS, Gdk.EventType.DOUBLE_BUTTON_PRESS):
             for x, y, a, b, fn, drag in reversed(w.hits):
                 if x <= e.x < x + a and y <= e.y < y + b:
@@ -602,6 +617,7 @@ class Player(Gtk.Window, Commands):
             self.hits = hits
         if w is not None:
             w.hits = hits
+            w.grip_top = None
 
         def rgb(col):
             return tuple(x / 255 for x in bytes.fromhex(col[1:]))
@@ -626,8 +642,61 @@ class Player(Gtk.Window, Commands):
         def lcd(x, y, a, b):
             bevel(x, y, a, b, black, "#101424", "#8793a8")
 
+        # Transport symbols use a 16-unit grid so they work without symbol fonts.
+        icons = ("|◀", "▶", "Ⅱ", "■", "▶|", "⏏")
+
+        def symbol(label, cx, cy, size, color):
+            c.save()
+            c.new_path()
+            c.translate(round(cx), round(cy))
+            c.scale(size / 16, size / 16)
+            c.set_source_rgb(*rgb(color))
+            if label in ("▶", "|◀", "▶|"):
+                if label == "|◀":
+                    c.scale(-1, 1)
+                if label != "▶":
+                    c.rectangle(5, -7, 3, 14)
+                    c.translate(-2, 0)
+                c.move_to(-5, -7)
+                c.line_to(6, 0)
+                c.line_to(-5, 7)
+            elif label == "Ⅱ":
+                for x in (-6, 2):
+                    c.rectangle(x, -7, 4, 14)
+            elif label == "■":
+                c.rectangle(-6, -6, 12, 12)
+            elif label == "⏏":
+                c.rectangle(-7, 4, 14, 3)
+                c.move_to(-8, 2)
+                c.line_to(0, -7)
+                c.line_to(8, 2)
+            elif label == "↻":
+                c.set_line_width(2.4)
+                c.arc(0, 0, 5.6, -0.25, 5.42)
+                c.stroke()
+                c.move_to(0, -3)
+                c.line_to(5, -2)
+                c.line_to(5, -8)
+            elif label == "≡":
+                for y in (-5, -1, 3):
+                    c.rectangle(-6, y, 12, 2)
+            elif label == "□":
+                c.set_line_width(2)
+                c.rectangle(-6, -5, 12, 10)
+                c.stroke()
+            elif label == "−":
+                c.rectangle(-6, 2, 12, 2)
+            elif label == "×":
+                c.set_line_width(2.5)
+                for sign in (-1, 1):
+                    c.move_to(-5, sign * 5)
+                    c.line_to(5, -sign * 5)
+                c.stroke()
+            c.fill()
+            c.restore()
+
         def text(x, y, t, size=12, color=white, center=False, mono=False):
-            c.select_font_face("DejaVu Sans Mono" if mono else "DejaVu Sans", 0, 1)
+            c.select_font_face("monospace" if mono else "sans-serif", 0, 1)
             c.set_font_size(size)
             c.set_source_rgb(*rgb(color))
             c.move_to(round(x - c.text_extents(t)[4] / 2) if center else x, y)
@@ -640,32 +709,25 @@ class Player(Gtk.Window, Commands):
         bronze = ("#ffe29b", "#c08a41", "#92622a", "#f4c878")
 
         def button(x, y, a, b, label, fn, led=None, size=11):
-            label = self.tr(label)
-            size = (
-                min(
-                    size,
-                    max(
-                        7,
-                        int(
-                            (a - (15 if led != None else 6)) / max(1, len(label)) / 0.74
-                        ),
-                    ),
-                )
-                if len(label) > 2
-                else size
-            )
             bevel(x, y, a, b, silver)
             if led != None:
                 box(x + 5, y + b // 2 - 3, 7, 7, ink)
                 box(x + 6, y + b // 2 - 2, 5, 5, green if led else "#364532")
-            text(
-                x + a / 2 + (5 if led != None else 0),
-                y + b // 2 + size // 3,
-                label,
-                size,
-                ink,
-                True,
-            )
+            cx, cy = x + a / 2 + (5 if led is not None else 0), y + b / 2
+            if label in icons or label in ("≡", "□", "−", "×", "↻"):
+                symbol(label, cx, cy, size, ink)
+            else:
+                label = self.tr(label)
+                c.select_font_face("sans-serif", 0, 1)
+                c.set_font_size(size)
+                available = a - (19 if led is not None else 8)
+                width = c.text_extents(label)[2]
+                if width > available:
+                    c.set_font_size(size * available / width)
+                left, top, width, height, _, _ = c.text_extents(label)
+                c.set_source_rgb(*rgb(ink))
+                c.move_to(round(cx - width / 2 - left), round(cy - height / 2 - top))
+                c.show_text(label)
             hit(x, y, a, b, fn)
 
         def toggle(key):
@@ -747,23 +809,13 @@ class Player(Gtk.Window, Commands):
             self.advance,
             self.choose,
         ]
-        icons = ["|◀", "▶", "Ⅱ", "■", "▶|", "⏏"]
         y = 0 if host else frame(0, 0, 210, "PHOSPHORDECK")
         if not host and not self.fold[0]:
             lcd(12, 30, 182, 104)
             for i, t in enumerate("OAIDV"):
                 text(20, 49 + i * 18, t, 10, "#859098")
-            text(
-                35,
-                69,
-                (
-                    "▶"
-                    if self.state == S.PLAYING
-                    else "Ⅱ" if self.state == S.PAUSED else "■"
-                ),
-                14,
-                green,
-            )
+            status = "▶" if self.state == S.PLAYING else "Ⅱ" if self.state == S.PAUSED else "■"
+            symbol(status, 41, 62, 12, green)
             for i, t in enumerate(stamp(self.pos)[-5:]):
                 x = 55 + i * 27
                 if self.skin and t.isdigit() and self.skin.fits("numbers", 90, 13):
@@ -1005,14 +1057,16 @@ class Player(Gtk.Window, Commands):
             not host and self.visible_panels[2] and 2 not in self.floating
         ):
             z = y
-            frame(2, z, 248, N_("PLAYLIST"))
+            height = self.panel_height(2)
+            frame(2, z, height, N_("PLAYLIST"))
             if self.fold[2]:
                 return
-            lcd(12, z + 28, 457, 159)
-            lcd(470, z + 28, 18, 159)
+            list_height = height - 89
+            lcd(12, z + 28, 457, list_height)
+            lcd(470, z + 28, 18, list_height)
             colors = self.skin.colors if self.skin else {}
-            box(15, z + 31, 451, 153, colors.get("normalbg", black))
-            for j, row in enumerate(self.items[self.offset : self.offset + 7]):
+            box(15, z + 31, 451, list_height - 6, colors.get("normalbg", black))
+            for j, row in enumerate(self.items[self.offset : self.offset + self.playlist_rows]):
                 i = self.offset + j
                 yy = z + 32 + j * 21
                 if i in self.selected:
@@ -1033,15 +1087,16 @@ class Player(Gtk.Window, Commands):
                     True,
                 )
                 hit(16, yy, 448, 21, i)
-            limit = max(0, len(self.items) - 7)
-            bevel(470, z + 29 + round(122 * self.offset / (limit or 1)), 18, 35, bronze)
+            limit = max(0, len(self.items) - self.playlist_rows)
+            travel = list_height - 37
+            bevel(470, z + 29 + round(travel * self.offset / (limit or 1)), 18, 35, bronze)
             hit(
                 470,
                 z + 28,
                 18,
-                159,
+                list_height,
                 lambda x, y: setattr(
-                    self, "offset", round(limit * clamp((y - z - 46) / 122))
+                    self, "offset", round(limit * clamp((y - z - 46) / travel))
                 ),
                 True,
             )
@@ -1058,6 +1113,7 @@ class Player(Gtk.Window, Commands):
                         i for i, r in enumerate(self.items) if r is current
                     )
 
+            bottom = z + height
             for j, (t, fn) in enumerate(
                 [
                     (N_("ADD"), self.choose),
@@ -1071,11 +1127,11 @@ class Player(Gtk.Window, Commands):
                     ),
                 ]
             ):
-                button(12 + j * 54, z + 197, 52, 37, t, fn)
-            lcd(233, z + 192, 177, 47)
+                button(12 + j * 54, bottom - 51, 52, 37, t, fn)
+            lcd(233, bottom - 56, 177, 47)
             text(
                 321,
-                z + 209,
+                bottom - 39,
                 stamp(sum(self.items[i][2] for i in self.selected))
                 + "/"
                 + stamp(sum(r[2] for r in self.items)),
@@ -1085,12 +1141,25 @@ class Player(Gtk.Window, Commands):
                 True,
             )
             for j, fn in enumerate(actions):
-                text(247 + j * 18, z + 230, icons[j], 11, gold, True)
-                hit(238 + j * 18, z + 213, 18, 22, fn)
-            text(352, z + 230, stamp(self.pos), 14, green, False, True)
+                symbol(icons[j], 247 + j * 18, bottom - 22, 10, gold)
+                hit(238 + j * 18, bottom - 35, 18, 22, fn)
+            text(352, bottom - 18, stamp(self.pos), 14, green, False, True)
             button(
-                416, z + 192, 72, 47, N_("LIST OPTS"), lambda: self.menu(opts), size=10
+                416, bottom - 56, 72, 47, N_("LIST OPTS"), lambda: self.menu(opts), size=10
             )
+
+            # The bottom edge stays under the pointer as the window grows.
+            for x in range(222, 280, 4):
+                box(x, bottom - 8, 2, 4, "#9caac0")
+                box(x + 1, bottom - 7, 1, 3, ink)
+            if w is not None:
+                w.grip_top = bottom - 9
+
+            start_rows = self.playlist_rows
+            def resize(mx, my):
+                self.resize_playlist(start_rows + round((my - bottom + 5) / 21))
+
+            hit(0, bottom - 9, 500, 9, resize, True)
 
 
 if __name__ == "__main__":

@@ -68,7 +68,7 @@ class Commands:
             self.items.reverse()
         self.selected = {i for i, r in enumerate(self.items) if id(r) in marked}
         self.index = next(i for i, r in enumerate(self.items) if r is row)
-        self.offset = max(0, min(len(self.items) - 7, self.index - 3))
+        self.offset = max(0, min(len(self.items) - self.playlist_rows, self.index - self.playlist_rows // 2))
         self.played.clear()
 
     def new_queue(self):

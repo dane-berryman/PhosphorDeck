@@ -205,6 +205,27 @@ assert a.gains[1] == 0
 key("g", alt)
 a.undock(1)
 wait()
+
+def drag_bottom(view, delta):
+    from types import SimpleNamespace
+    y = view.get_allocated_height() - 5
+    for kind, pos in [(Gdk.EventType.BUTTON_PRESS, y),
+                      (Gdk.EventType.MOTION_NOTIFY, y + delta),
+                      (Gdk.EventType.BUTTON_RELEASE, y + delta)]:
+        a.event_handler(view, SimpleNamespace(x=250, y=pos, type=kind, button=1))
+    wait()
+
+drag_bottom(a.canvas, 84)
+assert a.playlist_rows == 11 and a.canvas.get_allocated_height() == 542
+a.undock(2)
+wait()
+assert a.views[2].get_allocated_height() == 332
+drag_bottom(a.views[2], -42)
+assert a.playlist_rows == 9 and a.views[2].get_allocated_height() == 290
+a.dock(2)
+wait()
+assert a.canvas.get_allocated_height() == 500
+
 a.items.extend(
     [
         ["file:///nonexistent-file.mp3", "Gone", 0],
@@ -215,6 +236,7 @@ a.close()
 wait()
 a = player()
 assert a.vol == 0.7 and a.gains[0] == -1 and a.skin and a.floating == {1}
+assert a.playlist_rows == 9
 assert len(a.items) == 16 and a.state == S.NULL and a.items[-1][1] == "Stream"
 key("n", ctrl)
 assert not a.items
