@@ -1,5 +1,7 @@
 # PhosphorDeck
 
+PhosphorDeck is part of [BlueWren OS](https://github.com/dane-berryman/BlueWren-OS), a Cinnamon desktop project for Fedora.
+
 Run `./player.py` or pass music and playlist paths as arguments. GTK 3 selects the desktop backend. Use `GDK_BACKEND=x11` or `GDK_BACKEND=wayland` to force one.
 
 Mint and Ubuntu dependencies include python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, gir1.2-gstreamer-1.0, gir1.2-gst-plugins-base-1.0, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good and a GStreamer audio output such as gstreamer1.0-pulseaudio.
