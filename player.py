@@ -73,7 +73,7 @@ class Player(Gtk.Window, Commands):
             fallback=True,
         ).gettext
         self.skin = None
-        self.skin_name = ""
+        self.skin_name = skins.NORD
         self.folders = []
         self.controls = None
         self.fade_timer = None
@@ -175,7 +175,7 @@ class Player(Gtk.Window, Commands):
         try:
             skins.activate(self, self.skin_name)
         except Exception:
-            self.skin_name = ""
+            skins.activate(self, skins.NORD)
             self.info = self.tr("Invalid skin")
         self.save_timer = (
             GLib.timeout_add_seconds(3, self.session.save) if self.session else None

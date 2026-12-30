@@ -93,7 +93,7 @@ def player():
 
 a = player()
 assert a.controls
-assert a.skin_name == "" and a.skin is None
+assert a.skin_name == skins.NORD and a.skin is None
 a.repeat = True
 a.first_launch()
 wait(500)
@@ -259,9 +259,13 @@ a.close()
 wait()
 a = player()
 assert a.skin is None and a.skin_name == skins.NORD
-dialog_response(skin_id="default", response=Gtk.ResponseType.CLOSE)
+dialog_response(skin_id="classic", response=Gtk.ResponseType.CLOSE)
 skins.manage(a)
 assert a.skin is None and a.skin_name == ""
 a.close()
 wait()
-print("Nord selection and restart, then return to PhosphorDeck Classic passed")
+a = player()
+assert a.skin is None and a.skin_name == ""
+a.close()
+wait()
+print("Nord default, theme selection, and saved Classic preference passed")

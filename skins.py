@@ -142,11 +142,11 @@ def manage(app):
 
     def refresh():
         combo.remove_all()
-        combo.append("default", tr("PhosphorDeck Classic"))
         combo.append(NORD, "Nord")
+        combo.append("classic", tr("PhosphorDeck Classic"))
         for p in sorted(library().glob("*.wsz")):
             combo.append(p.name, p.stem[:-13] or p.stem)
-        combo.set_active_id(app.skin_name or "default")
+        combo.set_active_id(app.skin_name or "classic")
         remove_button.set_sensitive(app.skin is not None)
 
     def select(_):
@@ -155,7 +155,7 @@ def manage(app):
         if not key:
             return
         try:
-            activate(app, "" if key == "default" else key)
+            activate(app, "" if key == "classic" else key)
             status.set_text("")
         except Exception as e:
             status.set_text(tr("Invalid skin") + " " + str(e))
@@ -187,7 +187,7 @@ def manage(app):
         if key and key.endswith(".wsz"):
             try:
                 (library() / key).unlink()
-                activate(app, "")
+                activate(app, NORD)
                 refresh()
             except OSError as e:
                 status.set_text(str(e))

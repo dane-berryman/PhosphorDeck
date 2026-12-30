@@ -62,7 +62,7 @@ Alt+L includes queued tracks and searches added folders recursively. The list is
 
 ## Built-in themes and classic skins
 
-Choose **Skins** from the menu or Preferences. **PhosphorDeck Classic** is the default. Select **Nord** for a Polar Night interface with Frost readouts and Aurora spectrum peaks. The player remembers the selection across launches. [Nord palette](https://www.nordtheme.com/docs/colors-and-palettes/)
+Choose **Skins** from the menu or Preferences. **Nord** is the default for new profiles, with a Polar Night interface, Frost readouts, and Aurora spectrum peaks. Select **PhosphorDeck Classic** to use the original look. The player keeps saved skin selections across upgrades and launches. [Nord palette](https://www.nordtheme.com/docs/colors-and-palettes/)
 
 Click **Import skin** to select a local classic WSZ file. You can also pass a WSZ file to `player.py`. **Remove skin** deletes the installed copy of an imported skin.
 
