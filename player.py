@@ -43,6 +43,26 @@ gold = "#e4bb62"
 white = "#f7fbff"
 ink = "#182032"
 
+# Nord equivalents for the native readouts, indicators, and controls.
+NORD_COLORS = {
+    green: "#88c0d0",  # Frost, active readouts
+    black: "#2e3440",  # Polar Night, recessed displays
+    gold: "#ebcb8b",  # Aurora, secondary accents
+    white: "#eceff4",  # Snow Storm, labels
+    ink: "#2e3440",
+    "#859098": "#d8dee9",  # Status labels
+    "#07250d": "#434c5e",  # Unlit digits
+    "#efdf32": "#81a1c1",  # Spectrum mids
+    "#ff7820": "#ebcb8b",  # Spectrum peaks
+    "#9096a5": "#d8dee9",  # Inactive channel label
+    "#ff8521": "#88c0d0",  # Volume
+    "#4e5869": "#88c0d0",  # Seek progress
+    "#24322d": "#4c566a",  # EQ grid
+    "#fada20": "#81a1c1",  # EQ fader tracks
+    "#263f70": "#434c5e",  # Playlist selection
+    "#9caac0": "#81a1c1",  # Playlist resize grip
+}
+
 
 class Player(Gtk.Window, Commands):
     def __init__(self, persistent=True):
@@ -59,8 +79,11 @@ class Player(Gtk.Window, Commands):
         self.fade_timer = None
         self.set_decorated(False)
         self.set_resizable(False)
-        self.logo_path = str(
-            Path(__file__).resolve().parent / "branding" / "tray-small.svg"
+        branding = Path(__file__).resolve().parent / "branding"
+        self.logo_path = str(branding / "logo.svg")
+        self.tray_icon_path = str(branding / "tray-small.svg")
+        window_icon = GdkPixbuf.Pixbuf.new_from_file_at_size(
+            self.tray_icon_path, 32, 32
         )
         self.badge = None
         self.playlist_rows = 7
@@ -82,6 +105,7 @@ class Player(Gtk.Window, Commands):
             )
         ]
         for i, win in enumerate(self.windows):
+            win.set_icon(window_icon)
             win.set_decorated(False)
             win.set_resizable(False)
             view = Gtk.DrawingArea()
@@ -526,7 +550,17 @@ class Player(Gtk.Window, Commands):
             transient_for=self, modal=True, destroy_with_parent=True
         )
         dialog.set_program_name("PhosphorDeck")
-        dialog.set_logo(GdkPixbuf.Pixbuf.new_from_file_at_size(self.logo_path, 96, 96))
+        logo = GdkPixbuf.Pixbuf.new_from_file_at_size(self.logo_path, 294, 54)
+        background = GdkPixbuf.Pixbuf.new(
+            GdkPixbuf.Colorspace.RGB, False, 8,
+            logo.get_width() + 24, logo.get_height() + 16,
+        )
+        background.fill(0x2E3440FF)
+        logo.composite(
+            background, 12, 8, logo.get_width(), logo.get_height(), 12, 8,
+            1, 1, GdkPixbuf.InterpType.NEAREST, 255,
+        )
+        dialog.set_logo(background)
         dialog.set_comments(
             self.tr(
                 "A retro hi-fi music player for Linux with a live spectrum analyzer, "
@@ -619,7 +653,11 @@ class Player(Gtk.Window, Commands):
             w.hits = hits
             w.grip_top = None
 
+        nord = self.skin_name == skins.NORD
+        colors = NORD_COLORS if nord else {}
+
         def rgb(col):
+            col = colors.get(col, col)
             return tuple(x / 255 for x in bytes.fromhex(col[1:]))
 
         def box(x, y, a, b, color):
@@ -634,6 +672,10 @@ class Player(Gtk.Window, Commands):
             c.fill()
 
         def bevel(x, y, a, b, col, hi="#f6fdff", lo="#30384a"):
+            if nord:
+                box(x, y, a, b, "#4c566a")
+                box(x + 1, y + 1, a - 2, b - 2, col)
+                return
             box(x, y, a, b, "#090d16")
             box(x + 1, y + 1, a - 2, b - 2, hi)
             box(x + 2, y + 2, a - 3, b - 3, lo)
@@ -705,17 +747,21 @@ class Player(Gtk.Window, Commands):
         def hit(x, y, a, b, fn, drag=False):
             hits.append((x, y, a, b, fn, drag))
 
-        silver = ("#e8eff6", "#b7c3d0", "#98a7bb", "#c3cfde")
-        bronze = ("#ffe29b", "#c08a41", "#92622a", "#f4c878")
+        silver = "#d8dee9" if nord else ("#e8eff6", "#b7c3d0", "#98a7bb", "#c3cfde")
+        bronze = "#88c0d0" if nord else ("#ffe29b", "#c08a41", "#92622a", "#f4c878")
+        button_ink = white if nord else ink
 
         def button(x, y, a, b, label, fn, led=None, size=11):
-            bevel(x, y, a, b, silver)
-            if led != None:
+            bevel(x, y, a, b, "#3b4252" if nord else silver)
+            if led is not None:
                 box(x + 5, y + b // 2 - 3, 7, 7, ink)
-                box(x + 6, y + b // 2 - 2, 5, 5, green if led else "#364532")
+                box(
+                    x + 6, y + b // 2 - 2, 5, 5,
+                    green if led else "#4c566a" if nord else "#364532",
+                )
             cx, cy = x + a / 2 + (5 if led is not None else 0), y + b / 2
             if label in icons or label in ("≡", "□", "−", "×", "↻"):
-                symbol(label, cx, cy, size, ink)
+                symbol(label, cx, cy, size, button_ink)
             else:
                 label = self.tr(label)
                 c.select_font_face("sans-serif", 0, 1)
@@ -725,7 +771,7 @@ class Player(Gtk.Window, Commands):
                 if width > available:
                     c.set_font_size(size * available / width)
                 left, top, width, height, _, _ = c.text_extents(label)
-                c.set_source_rgb(*rgb(ink))
+                c.set_source_rgb(*rgb(button_ink))
                 c.move_to(round(cx - width / 2 - left), round(cy - height / 2 - top))
                 c.show_text(label)
             hit(x, y, a, b, fn)
@@ -769,7 +815,7 @@ class Player(Gtk.Window, Commands):
                 y,
                 500,
                 h,
-                ("#566282", "#333d5b", "#27314c", "#424e69"),
+                "#2e3440" if nord else ("#566282", "#333d5b", "#27314c", "#424e69"),
                 "#98abc4",
                 "#111626",
             )
@@ -780,9 +826,14 @@ class Player(Gtk.Window, Commands):
                 (i == 0 and self.skin.fits("titlebar", 302, 14))
                 or (i == 1 and self.skin.fits("eqmain", 275, 116))
             )
-            for x in (() if custom_title else (32, 333)):
-                for k in (9, 13, 17):
-                    box(x, y + k, 105, 2, ("#ffe299", "#97662d"))
+            if nord:
+                box(1, y + 1, 498, 24, "#3b4252")
+                box(32, y + 13, 105, 1, "#5e81ac")
+                box(333, y + 13, 96, 1, "#5e81ac")
+            elif not custom_title:
+                for x in (32, 333):
+                    for k in (9, 13, 17):
+                        box(x, y + k, 105, 2, ("#ffe299", "#97662d"))
             if not custom_title:
                 text(236, y + 18, self.tr(title), 13, white, True)
             button(6, y + 5, 19, 16, "≡", lambda: self.menu(opts), size=13)
@@ -973,7 +1024,7 @@ class Player(Gtk.Window, Commands):
             size = 36 * scale
             if self.badge is None or self.badge.get_width() != size:
                 self.badge = GdkPixbuf.Pixbuf.new_from_file_at_size(
-                    self.logo_path, size, size
+                    self.tray_icon_path, size, size
                 )
             c.save()
             c.translate(447, 165)
@@ -997,7 +1048,7 @@ class Player(Gtk.Window, Commands):
                     box(x, z + 31, 1, 34, "#24322d")
                 for k in (38, 48, 58):
                     box(141, z + k, 236, 1, "#24322d")
-                c.set_source_rgb(1, 0.86, 0.1)
+                c.set_source_rgb(*(rgb(gold) if nord else (1, 0.86, 0.1)))
                 c.set_line_width(2)
                 c.new_path()
                 for i, g in enumerate(self.gains[1:]):
@@ -1018,7 +1069,7 @@ class Player(Gtk.Window, Commands):
                         {k: lambda v=v: preset(v) for k, v in presets.items()}
                     ),
                 )
-                for j, t in enumerate(["+12 dB", "0 dB", "−12 dB"]):
+                for j, t in enumerate(["+12 dB", "0 dB", "-12 dB"]):
                     text(80, z + 85 + j * 47, t, 10, white, True)
                 for i, t in enumerate(
                     [
@@ -1064,17 +1115,17 @@ class Player(Gtk.Window, Commands):
             list_height = height - 89
             lcd(12, z + 28, 457, list_height)
             lcd(470, z + 28, 18, list_height)
-            colors = self.skin.colors if self.skin else {}
-            box(15, z + 31, 451, list_height - 6, colors.get("normalbg", black))
+            imported_colors = self.skin.colors if self.skin else {}
+            box(15, z + 31, 451, list_height - 6, imported_colors.get("normalbg", black))
             for j, row in enumerate(self.items[self.offset : self.offset + self.playlist_rows]):
                 i = self.offset + j
                 yy = z + 32 + j * 21
                 if i in self.selected:
-                    box(16, yy, 449, 21, colors.get("selectedbg", "#263f70"))
+                    box(16, yy, 449, 21, imported_colors.get("selectedbg", "#263f70"))
                 col = (
-                    colors.get("current", white)
+                    imported_colors.get("current", white)
                     if i == self.index
-                    else colors.get("normal", green)
+                    else imported_colors.get("normal", green)
                 )
                 text(21, yy + 16, f"{i+1:2}. {row[1]}"[:44], 14, col, False, True)
                 text(

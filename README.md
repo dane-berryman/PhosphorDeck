@@ -60,9 +60,11 @@ Install `python3-dbus` for MPRIS and `python3-mutagen` for local tag editing. F2
 
 Alt+L includes queued tracks and searches added folders recursively. The list is rebuilt when you open the library. Select a track and press Enter to play it.
 
-## Classic skins
+## Built-in themes and classic skins
 
-Choose **Skins** from the menu or Preferences. Click **Import skin** to select a local classic WSZ file. You can also pass a WSZ file to `player.py`. Select PhosphorDeck to restore the default. Remove deletes the installed copy only.
+Choose **Skins** from the menu or Preferences. **PhosphorDeck Classic** is the default. Select **Nord** for a Polar Night interface with Frost readouts and Aurora spectrum peaks. The player remembers the selection across launches. [Nord palette](https://www.nordtheme.com/docs/colors-and-palettes/)
+
+Click **Import skin** to select a local classic WSZ file. You can also pass a WSZ file to `player.py`. **Remove skin** deletes the installed copy of an imported skin.
 
 The importer uses matching regions of MAIN, TITLEBAR, CBUTTONS, NUMBERS, VOLUME, BALANCE, POSBAR, EQMAIN and PLEDIT bitmaps plus playlist text colors. It retains the native layout, fonts, controls and About icon. Artwork may not align exactly. Modern WAL, scripts, plug-ins and custom window shapes are unsupported. Import limits are 16 MiB compressed, 32 MiB expanded, 256 entries and 2048 pixels per bitmap dimension. No archive paths are extracted.
 
