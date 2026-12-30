@@ -50,7 +50,6 @@ NORD_COLORS = {
     gold: "#ebcb8b",  # Aurora, secondary accents
     white: "#eceff4",  # Snow Storm, labels
     ink: "#2e3440",
-    "#859098": "#d8dee9",  # Status labels
     "#07250d": "#434c5e",  # Unlit digits
     "#efdf32": "#81a1c1",  # Spectrum mids
     "#ff7820": "#ebcb8b",  # Spectrum peaks
@@ -863,8 +862,6 @@ class Player(Gtk.Window, Commands):
         y = 0 if host else frame(0, 0, 210, "PHOSPHORDECK")
         if not host and not self.fold[0]:
             lcd(12, 30, 182, 104)
-            for i, t in enumerate("OAIDV"):
-                text(20, 49 + i * 18, t, 10, "#859098")
             status = "▶" if self.state == S.PLAYING else "Ⅱ" if self.state == S.PAUSED else "■"
             symbol(status, 41, 62, 12, green)
             for i, t in enumerate(stamp(self.pos)[-5:]):
