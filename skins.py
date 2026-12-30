@@ -6,6 +6,7 @@ from gi.repository import Gdk, GdkPixbuf, Gtk
 from session import directory, write
 
 LIMIT = 16 * 1024 * 1024
+NORD = "nord"
 
 
 def library():
@@ -107,7 +108,7 @@ class Skin:
 
 def activate(app, name):
     skin = None
-    if name:
+    if name and name != NORD:
         if Path(name).name != name or not name.endswith(".wsz"):
             raise ValueError(name)
         with (library() / name).open("rb") as f:
@@ -137,16 +138,20 @@ def manage(app):
     status = Gtk.Label()
     status.set_line_wrap(True)
     status.set_max_width_chars(50)
+    remove_button = Gtk.Button(label=tr("Remove skin"))
 
     def refresh():
         combo.remove_all()
-        combo.append("default", "PhosphorDeck")
+        combo.append("default", tr("PhosphorDeck Classic"))
+        combo.append(NORD, "Nord")
         for p in sorted(library().glob("*.wsz")):
             combo.append(p.name, p.stem[:-13] or p.stem)
         combo.set_active_id(app.skin_name or "default")
+        remove_button.set_sensitive(app.skin is not None)
 
     def select(_):
         key = combo.get_active_id()
+        remove_button.set_sensitive(bool(key and key.endswith(".wsz")))
         if not key:
             return
         try:
@@ -179,7 +184,7 @@ def manage(app):
 
     def remove(_):
         key = combo.get_active_id()
-        if key and key != "default":
+        if key and key.endswith(".wsz"):
             try:
                 (library() / key).unlink()
                 activate(app, "")
@@ -189,10 +194,11 @@ def manage(app):
 
     refresh()
     combo.connect("changed", select)
-    for label, fn in [(tr("Import skin…"), browse), (tr("Remove skin"), remove)]:
-        btn = Gtk.Button(label=label)
-        btn.connect("clicked", fn)
-        box.pack_start(btn, False, False, 0)
+    import_button = Gtk.Button(label=tr("Import skin…"))
+    import_button.connect("clicked", browse)
+    remove_button.connect("clicked", remove)
+    box.pack_start(import_button, False, False, 0)
+    box.pack_start(remove_button, False, False, 0)
     box.pack_start(status, False, False, 0)
     dlg.add_button(tr("Close"), Gtk.ResponseType.CLOSE)
     dlg.show_all()

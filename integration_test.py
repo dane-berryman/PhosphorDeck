@@ -38,7 +38,7 @@ def bridge(command):
     return json.loads(p.stdout.read()[4:])
 
 
-def dialog_response(text=None, response=Gtk.ResponseType.OK):
+def dialog_response(text=None, response=Gtk.ResponseType.OK, skin_id=None):
     def respond():
         dialog = next(
             w
@@ -52,6 +52,10 @@ def dialog_response(text=None, response=Gtk.ResponseType.OK):
                 if isinstance(x, Gtk.Entry)
             )
             entry.set_text(text)
+        if skin_id is not None:
+            children = dialog.get_content_area().get_children()
+            combo = next(x for x in children if isinstance(x, Gtk.ComboBoxText))
+            combo.set_active_id(skin_id)
         dialog.response(response)
 
     GLib.timeout_add(100, respond)
@@ -89,6 +93,7 @@ def player():
 
 a = player()
 assert a.controls
+assert a.skin_name == "" and a.skin is None
 a.repeat = True
 a.first_launch()
 wait(500)
@@ -245,3 +250,18 @@ wait()
 print(
     "Session, MPRIS, browser bridge, shortcuts, dialogs, tags and synthetic WSZ passed"
 )
+
+a = player()
+dialog_response(skin_id=skins.NORD, response=Gtk.ResponseType.CLOSE)
+skins.manage(a)
+assert a.skin is None and a.skin_name == skins.NORD
+a.close()
+wait()
+a = player()
+assert a.skin is None and a.skin_name == skins.NORD
+dialog_response(skin_id="default", response=Gtk.ResponseType.CLOSE)
+skins.manage(a)
+assert a.skin is None and a.skin_name == ""
+a.close()
+wait()
+print("Nord selection and restart, then return to PhosphorDeck Classic passed")

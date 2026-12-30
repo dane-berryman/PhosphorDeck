@@ -300,6 +300,10 @@ msgstr ""
 msgid "Import skin…"
 msgstr ""
 
+#: skins.py:145
+msgid "PhosphorDeck Classic"
+msgstr ""
+
 #: skins.py:192
 msgid "Remove skin"
 msgstr ""
